@@ -62,20 +62,20 @@ local function update(unit, refresh)
     if not model then return end
 
     local visible = UnitIsVisible(unit)
+    if visible then
+        -- SetUnit restarts the animation, so only call it when the unit changes. It's
+        -- restricted to units whose identity isn't secret, so a failure keeps the 2D portrait.
+        local guid = UnitGUID(unit)
+        if refresh or model.guid ~= guid then
+            model.guid = guid
+            model.ok = pcall(model.SetUnit, model, unit) and pcall(model.SetPortraitZoom, model, 1)
+        end
+        visible = model.ok
+    else
+        model.guid = nil
+    end
     model:SetShown(visible)
     model.portrait:SetAlpha(visible and 0 or 1)
-    if not visible then
-        model.guid = nil
-        return
-    end
-
-    -- SetUnit restarts the animation, so only call it when the unit changes.
-    local guid = UnitGUID(unit)
-    if refresh or model.guid ~= guid then
-        model.guid = guid
-        model:SetUnit(unit)
-        model:SetPortraitZoom(1)
-    end
 end
 
 local function refreshUnit(_, unit)

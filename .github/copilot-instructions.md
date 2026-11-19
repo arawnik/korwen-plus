@@ -1,7 +1,10 @@
 # KorwenPlus — Copilot Instructions
 
-KorwenPlus is a World of Warcraft addon for **WoW Forever** (the Classic+ branch,
-level-60 cap, client build `1.60.1.70374`, TOC `## Interface: 16001`).
+KorwenPlus is a World of Warcraft addon for **WoW Forever**: a Classic+ game
+(level-60 cap) built on the modern Mainline client and UI sources (game type
+`camelot`, TOC alias `forever`, `## Interface: 16001`). The TOC's
+`AllowLoadGameType`/`ExcludeLoadGameType` lines keep it from loading on other
+clients.
 It has no build system, package manager, or external libraries — it's plain
 Lua/XML loaded directly by the game client per the `.toc` file list.
 
@@ -32,8 +35,14 @@ There is no compiler or test runner. "Testing" means:
 
 ## Client API notes
 
+- **Reference:** `docs/forever-api.md` has the verified Forever API facts,
+  resources (Blizzard's UI source on `Gethe/wow-ui-source@forever`), the
+  checked build and a watch list. Use the `forever-api` skill
+  (`.github/skills/forever-api/`) to look up APIs or check for API changes
+  after a patch; record new facts there rather than here.
 - The client is modern-based (old globals like `PlayerFrameHealthBar` are
-  `nil`); verify Blizzard frame globals and APIs in-game before relying on them.
+  `nil`); check Blizzard frames in the `forever` source (`Camelot/` files
+  override `Mainline/`) and in-game before relying on them.
 - It enforces "secret values": `UnitHealth`/`UnitPower` etc. return secret
   numbers — NEVER do arithmetic/comparison on them. Only pass them untouched
   into widget setters like `StatusBar:SetValue` or
@@ -56,9 +65,11 @@ There is no compiler or test runner. "Testing" means:
     is the current character's table. `Korwen:CopySettingsFrom(key)` copies
     only keys in `Korwen.defaults`.
   - Per-Edit-Mode-layout settings (frame sizes and positions):
-    `Korwen:LayoutSettings()` returns `KorwenPlusDB.layouts[name]` for the
-    active layout (character layouts prefixed with the character key), filled
-    from `Korwen.layoutDefaults`, or nil until Blizzard has loaded layouts.
+    `Korwen:LayoutSettings()` returns `KorwenPlusDB.layouts[style][name]` for
+    the active layout (`style` is `"Mkb"` or `"Gamepad"`, since Edit Mode keeps
+    separate layouts per UI type; character layouts prefixed with the
+    character key), filled from `Korwen.layoutDefaults`, or nil until Blizzard
+    has loaded layouts.
   - `Korwen:On(event, handler)` — a tiny pub/sub event bus. **All modules
     register events through this, not their own `CreateFrame` +
     `RegisterEvent`.** `Korwen.db` is only populated once `ADDON_LOADED` fires
@@ -69,7 +80,9 @@ There is no compiler or test runner. "Testing" means:
   `PlayerModel` over the 2D portrait of Blizzard's player/target/focus/pet
   frames (created lazily on first use, after Blizzard has set frame levels).
   The 2D portrait is only made transparent while the unit is visible, so it
-  stays as the fallback for out-of-range units. When the setting is off,
+  stays as the fallback for out-of-range units, and for units whose
+  `SetUnit` fails (it's restricted on secret unit identities, so it's called
+  in `pcall`). When the setting is off,
   nothing is registered; changing it takes effect after `/reload`.
 - **`Features/TargetOfTarget.lua`** — only active if `totEnabled` is on at
   login. Removes the portrait of Blizzard's

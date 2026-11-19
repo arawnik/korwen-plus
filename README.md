@@ -2,9 +2,10 @@
 
 WoW Forever addon to make WoW work better for my own preferences.
 
-KorwenPlus is a small, dependency-free addon for **WoW Forever** (the Classic+
-branch, level-60 cap, `## Interface: 16001`). It is plain Lua loaded directly
-by the game client — no libraries, no build step.
+KorwenPlus is a small, dependency-free addon for **WoW Forever**, the Classic+
+game (level-60 cap) that runs on the modern WoW client (`## Interface: 16001`).
+It only loads on WoW Forever. It is plain Lua loaded directly by the game
+client — no libraries, no build step.
 
 > **Status:** early and intentionally minimal. Features are added one at a time.
 
@@ -25,7 +26,8 @@ by the game client — no libraries, no build step.
 - **Improved Target of Target** — no portrait, and movable: open Edit Mode and drag the
   blue "Target of Target" box. Stays in Blizzard's default spot until moved.
   Size and width can be adjusted in the settings and are saved per Edit Mode
-  layout. Optionally shows health and/or power percentages on the bars. On by
+  layout (mouse-and-keyboard and gamepad layouts are kept separately).
+  Optionally shows health and/or power percentages on the bars. On by
   default.
 
 ## Usage
@@ -48,6 +50,11 @@ layout instead, so they follow whichever layout is active and aren't copied.
 - New features go in their own file under `Features/` and are added to
   `KorwenPlus.toc` between `Core\Init.lua` and `Core\Options.lua`.
 - Enable `/console scriptErrors 1` in-game to see Lua errors while testing.
+- [`docs/forever-api.md`](docs/forever-api.md) collects the WoW Forever API
+  resources and verified facts the addon relies on. After a game patch, run
+  `pwsh .github/skills/forever-api/check-forever-api.ps1` to see whether any
+  Blizzard file the addon depends on changed (exit code 1 means it did; the
+  diff is written to your temp folder).
 
 See [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for
 more detailed architecture notes and conventions.

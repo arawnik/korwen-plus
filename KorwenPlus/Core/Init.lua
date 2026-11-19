@@ -74,18 +74,24 @@ Korwen:On("ADDON_LOADED", function(_, loadedAddon)
 end)
 
 -- Settings for the active Edit Mode layout, or nil until Blizzard has loaded the layouts
--- (EDIT_MODE_LAYOUTS_UPDATED). Layouts are matched by name; character-specific layouts
--- are prefixed with the character, since other characters can have layouts with the same name.
+-- (EDIT_MODE_LAYOUTS_UPDATED). Edit Mode keeps separate layouts for mouse and keyboard and for
+-- gamepad, so they're stored as KorwenPlusDB.layouts[style][name], style being "Mkb" or "Gamepad"
+-- (a nil interfaceStyle means mouse and keyboard, as in Blizzard's EditModeManager).
+-- Character-specific layouts are prefixed with the character, since other characters can have
+-- layouts with the same name.
 function Korwen:LayoutSettings()
     if not (EditModeManagerFrame and EditModeManagerFrame.GetActiveLayoutInfo) then return end
     local ok, info = pcall(EditModeManagerFrame.GetActiveLayoutInfo, EditModeManagerFrame)
     if not ok or not info or not info.layoutName then return end
-    local key = info.layoutName
+    local style = info.interfaceStyle == Enum.InputDeviceInterfaceType.Gamepad and "Gamepad" or "Mkb"
+    local name = info.layoutName
     if info.layoutType == Enum.EditModeLayoutType.Character then
-        key = self.characterKey .. ": " .. key
+        name = self.characterKey .. ": " .. name
     end
-    KorwenPlusDB.layouts[key] = applyDefaults(KorwenPlusDB.layouts[key] or {}, layoutDefaults)
-    return KorwenPlusDB.layouts[key]
+    local layouts = KorwenPlusDB.layouts
+    layouts[style] = layouts[style] or {}
+    layouts[style][name] = applyDefaults(layouts[style][name] or {}, layoutDefaults)
+    return layouts[style][name]
 end
 
 -- Copies another character's settings over this character's. Only keys in defaults are copied;

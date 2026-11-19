@@ -4,6 +4,10 @@
 ## Author: Korwen
 ## Version: 0.1.0
 ## SavedVariables: KorwenPlusDB
+## Category: Unit Frames
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+## AllowLoadGameType: forever
+## ExcludeLoadGameType: standard, classic
 
 Core\Init.lua
 Features\Portraits.lua
