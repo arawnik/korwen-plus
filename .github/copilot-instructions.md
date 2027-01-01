@@ -109,6 +109,16 @@ There is no compiler or test runner. "Testing" means:
   straight into `SetFormattedText` (secret). Since Blizzard updates the ToT
   per frame and `targettarget` gets no unit events, they refresh on a
   `C_Timer` ticker that runs only while the frame is shown.
+- **`Features/ActionButtonRange.lua`** — only active if `actionRangeIcon` is
+  on at login. Hooks (`hooksecurefunc`) the global
+  `ActionButton_UpdateRangeIndicator` and, lazily, each action bar button's
+  `UpdateUsable` (pet buttons are skipped). While an action is out of range
+  it colors the icon red and keeps the hotkey its normal color, or blue if
+  the action also lacks resources. Otherwise it restores Blizzard's
+  `UpdateUsable` icon colors.
+  Range and usability are read from `C_ActionBar` on every update instead of
+  being cached, so bar page and target changes can't leave stale colors. It
+  only recolors textures and never calls Blizzard button methods.
 - **`Core/Options.lua`** — loads last; registers the "KorwenPlus" page under
   Options > AddOns with Blizzard's `Settings` API.
   `addCheckbox(key, label, tooltip, opts)` and

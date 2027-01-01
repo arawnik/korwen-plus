@@ -29,6 +29,11 @@ client — no libraries, no build step.
   layout (mouse-and-keyboard and gamepad layouts are kept separately).
   Optionally shows health and/or power percentages on the bars. On by
   default.
+- **Red out-of-range icons** — colors the whole action button red while its
+  action is out of range (too far, or too close for ranged attacks and other
+  actions with a minimum range), instead of the hotkey. If you're also
+  missing mana, rage or energy, the hotkey turns blue. Action bars only (not
+  the pet bar). Off by default; requires a UI reload after changing.
 
 ## Usage
 

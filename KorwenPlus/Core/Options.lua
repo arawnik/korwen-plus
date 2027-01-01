@@ -184,6 +184,10 @@ Korwen:On("ADDON_LOADED", function(_, loadedAddon)
         { onChange = updateText }),
         tot, "totEnabled")
 
+    addCheckbox("actionRangeIcon", "Red icon when out of range",
+        "Color the whole action button red while its action is out of range, instead of the hotkey. The hotkey turns blue if you're also missing mana, rage or energy.",
+        { requiresReload = true })
+
     addCopyDropdown()
 
     addHeader(layout, "Edit Mode layout",

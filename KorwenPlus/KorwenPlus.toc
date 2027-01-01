@@ -12,4 +12,5 @@
 Core\Init.lua
 Features\Portraits.lua
 Features\TargetOfTarget.lua
+Features\ActionButtonRange.lua
 Core\Options.lua

@@ -12,6 +12,7 @@ local defaults = {
     totEnabled = true,
     totHealthText = true,
     totPowerText = false,
+    actionRangeIcon = false,
 }
 Korwen.defaults = defaults
 

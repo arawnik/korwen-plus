@@ -2,8 +2,8 @@
 
 These notes are about the WoW Forever addon API as KorwenPlus uses it: where to look things up, what has been verified, and which Blizzard files the addon depends on. The Forever API changes with every build. To check for changes and refresh these notes, follow the `forever-api` skill (`.github/skills/forever-api/SKILL.md`). Its script diffs only the watched files below.
 
-<!-- forever-api:baseline 3d8abb1da73acd38e412e24fb3f99454a6392346 1.60.1.70959 -->
-**Baseline:** everything tagged **[source]** below was checked against `Gethe/wow-ui-source@forever`, commit `3d8abb1d` (build **1.60.1.70959**, checked 2026-11-19). The script reads the comment above, so keep its format.
+<!-- forever-api:baseline 734f065329cff4992835b01a84f210a297db91b6 1.60.1.71037 -->
+**Baseline:** everything tagged **[source]** below was checked against `Gethe/wow-ui-source@forever`, commit `734f0653` (build **1.60.1.71037**, checked 2026-11-21). The script reads the comment above, so keep its format.
 
 ## What Forever is, technically
 
@@ -77,7 +77,7 @@ Line numbers are as of the baseline.
     - `Portrait`, `PortraitMask`, `FrameTexture`, `Name`, `HealthBar` (with `HealthBarMask`) and `ManaBar` (with `ManaBarMask`)
     - `unit`
     - lowercase aliases `portrait`, `healthbar`, `manabar`, set in `UnitFrame_Initialize`
-  - `Camelot/TargetFrame.lua:100-117` (`TargetOfTargetMixin:OnLoad`) re-anchors `Name`, `HealthBar` (height 11), `HealthBarMask` and `ManaBar` (78×7). So the bar geometry differs from Retail. `measure()` reads it at runtime for this reason. **[source]**
+  - `Camelot/TargetFrame.lua:101-118` (`TargetOfTargetMixin:OnLoad`) re-anchors `Name`, `HealthBar` (height 11), `HealthBarMask` and `ManaBar` (78×7). So the bar geometry differs from Retail. `measure()` reads it at runtime for this reason. **[source]**
   - Updated **every frame**: `OnTargetOfTargetCVarChanged` sets `OnUpdate = self.Update`, and `TargetFrame:Update()` also calls `self.totFrame:Update()`. **[source]** (`Mainline/TargetFrame.lua:130-142, 887-930`)
   - Never replace `tot.Update`.
 - Portraits **[source]**:
@@ -87,6 +87,21 @@ Line numbers are as of the baseline.
   - `FocusFrame` is declared in `Mainline/TargetFrame.xml:572` and isn't excluded for Camelot. Whether it's shown in-game isn't verified.
 - Unit-frame portrait masks are the atlas `CircleMask` (player: `UI-HUD-UnitFrame-Player-Portrait-Mask`). `Interface\CharacterFrame\TempPortraitAlphaMask` is still shipped and used. **[source]**
 - `PlayerModel:SetUnit(unit, blend?, useNativeForm?)` is flagged `RequiresDeclassifiedUnitIdentity`, so it may fail for some units: call it in `pcall`. `SetPortraitZoom(zoom)` exists. **[source]** (`FrameAPICharacterModelBaseDocumentation.lua:219-252`)
+
+### Action buttons
+
+All **[source]**, in `Blizzard_ActionBar/Shared/ActionButton.lua` unless noted:
+- Range coloring for action bar **and** pet bar buttons goes through the global `ActionButton_UpdateRangeIndicator(button, checksRange, inRange)` (`:1289`). It only colors `button.HotKey`, red when out of range.
+  - Action buttons call it from `OnEvent` on `ACTION_RANGE_CHECK_UPDATE` (`:1073`), which `ActionBarButtonRangeCheckFrame` forwards for registered slots.
+  - The pet bar calls it from an OnUpdate timer (`PetActionBar.lua:111`).
+  - It's looked up by name at call time, so `hooksecurefunc` on the global works.
+- `ActionBarActionButtonMixin:UpdateUsable(action?, isUsable?, notEnoughMana?)` (`:721`) is the only place that colors `button.icon`:
+  - white when usable
+  - `0.5, 0.5, 1` when lacking resources
+  - `0.4, 0.4, 0.4` otherwise
+  - It runs on `ACTION_USABLE_CHANGED` and from `Update()` when the action changes.
+  - Pet buttons don't use this mixin.
+- `C_ActionBar.IsUsableAction(slot)` returns `isUsable, isLackingResources`, and `C_ActionBar.IsActionInRange(slot, target?)` returns `true`/`false`, or `nil` when there's no range check. Neither is secret. (`ActionBarFrameDocumentation.lua`)
 
 ### Edit Mode
 
@@ -156,3 +171,5 @@ These are the Blizzard files (under `Interface/AddOns/`) that KorwenPlus depends
 | `Blizzard_APIDocumentationGenerated/InputInterfaceStyleDocumentation.lua` | Init | Mouse/keyboard vs gamepad style |
 | `Blizzard_APIDocumentationGenerated/FrameAPICharacterModelBaseDocumentation.lua` | Portraits | `PlayerModel:SetUnit` restrictions |
 | `Blizzard_APIDocumentationGenerated/SettingsUtilDocumentation.lua` | Options | `OpenSettingsPanel` restrictions |
+| `Blizzard_ActionBar/Shared/ActionButton.lua` | ActionButtonRange | `ActionButton_UpdateRangeIndicator`, `UpdateUsable` icon colors |
+| `Blizzard_APIDocumentationGenerated/ActionBarFrameDocumentation.lua` | ActionButtonRange | `IsUsableAction`, `IsActionInRange`, range events |
