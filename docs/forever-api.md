@@ -2,8 +2,8 @@
 
 These notes are about the WoW Forever addon API as KorwenPlus uses it: where to look things up, what has been verified, and which Blizzard files the addon depends on. The Forever API changes with every build. To check for changes and refresh these notes, follow the `forever-api` skill (`.github/skills/forever-api/SKILL.md`). Its script diffs only the watched files below.
 
-<!-- forever-api:baseline 734f065329cff4992835b01a84f210a297db91b6 1.60.1.71037 -->
-**Baseline:** everything tagged **[source]** below was checked against `Gethe/wow-ui-source@forever`, commit `734f0653` (build **1.60.1.71037**, checked 2026-11-21). The script reads the comment above, so keep its format.
+<!-- forever-api:baseline 2b3f09328bec9bc7ccc08aa3a15090d0307d86ac 1.60.1.71619 -->
+**Baseline:** everything tagged **[source]** below was checked against `Gethe/wow-ui-source@forever`, commit `2b3f0932` (build **1.60.1.71619**, checked 2027-01-01). The script reads the comment above, so keep its format.
 
 ## What Forever is, technically
 
@@ -44,6 +44,7 @@ Line numbers are as of the baseline.
 ### TOC and loading
 
 - `## Interface: 16001`. **[wiki]**
+  - Patch 1.60.2 (on PTR since 2026-12-15, builds 71347/71567) uses `16002`. Bump the TOC when it goes live (the `forever` branch commits become `1.60.2 (<build>)`). Its blue posts list nothing that affects KorwenPlus; the riskiest are `UnitFullName`/`UnitNameUnmodified` becoming secret like `UnitName`, and the gamepad input stack rewrite (`Blizzard_GamepadInputStack`, old `InputBindingManager` globals removed). **[wiki]**
 - `## AllowLoadGameType: forever` together with `## ExcludeLoadGameType: standard, classic` loads the addon only on Forever. Other clients don't know `forever` and would otherwise load it anyway. **[wiki]**
 - `_Forever.toc` / `_Camelot.toc` suffixes are also accepted. **[wiki]**
 - `## Category` and `## IconTexture` are supported TOC fields. **[source]** (`Blizzard_AccountSaveUI.toc`, `Blizzard_EventTrace.toc`)
@@ -105,10 +106,10 @@ All **[source]**, in `Blizzard_ActionBar/Shared/ActionButton.lua` unless noted:
 
 ### Edit Mode
 
-- `EditModeManagerFrame:GetActiveLayoutInfo()` returns a layout with `layoutName`, `layoutType` and `interfaceStyle`. **[source]** (`Blizzard_EditMode/Shared/EditModeManager.lua:1527`)
+- `EditModeManagerFrame:GetActiveLayoutInfo()` returns a layout with `layoutName`, `layoutType` and `interfaceStyle`. **[source]** (`Blizzard_EditMode/Shared/EditModeManager.lua:1535`)
   - `Enum.EditModeLayoutType`: Preset 0, Account 1, Character 2, Override 3.
 - Layouts are saved **separately per UI type**, mouse and keyboard vs gamepad (since build 70291). **[wiki]**
-  - A layout whose `interfaceStyle` is `nil` counts as `Enum.InputDeviceInterfaceType.Mkb`; see `IsMKBLayout`. **[source]** (`EditModeManager.lua:886-891`)
+  - A layout whose `interfaceStyle` is `nil` counts as `Enum.InputDeviceInterfaceType.Mkb`; see `IsMKBLayout`. **[source]** (`EditModeManager.lua:894-899`)
   - Preset layouts exist once per style.
   - So `Korwen:LayoutSettings()` stores settings under `KorwenPlusDB.layouts[style][name]`.
 - Other Edit Mode APIs **[source]**:
