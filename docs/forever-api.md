@@ -87,7 +87,8 @@ Line numbers are as of the baseline.
   - `PetFrame.Portrait` (global `PetPortrait`; also `PetFrame.portrait`)
   - `FocusFrame` is declared in `Mainline/TargetFrame.xml:572` and isn't excluded for Camelot. Whether it's shown in-game isn't verified.
 - Unit-frame portrait masks are the atlas `CircleMask` (player: `UI-HUD-UnitFrame-Player-Portrait-Mask`). `Interface\CharacterFrame\TempPortraitAlphaMask` is still shipped and used. **[source]**
-- `PlayerModel:SetUnit(unit, blend?, useNativeForm?)` is flagged `RequiresDeclassifiedUnitIdentity`, so it may fail for some units: call it in `pcall`. `SetPortraitZoom(zoom)` exists. **[source]** (`FrameAPICharacterModelBaseDocumentation.lua:219-252`)
+- `PlayerModel:SetUnit(unit, blend?, useNativeForm?)` is flagged `RequiresDeclassifiedUnitIdentity` and returns `success`. It may throw or return `false` for some units (on `false` the model keeps showing the previous unit), so call it in `pcall`, check both results and `ClearModel()` on failure. `SetPortraitZoom(zoom)` exists. **[source]** (`FrameAPICharacterModelBaseDocumentation.lua:219-252`)
+- `UnitGUID(unit)` is `SecretWhenUnitIdentityRestricted`, so don't compare or cache it. **[source]** (`UnitDocumentation.lua`)
 
 ### Action buttons
 

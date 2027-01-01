@@ -81,8 +81,11 @@ There is no compiler or test runner. "Testing" means:
   frames (created lazily on first use, after Blizzard has set frame levels).
   The 2D portrait is only made transparent while the unit is visible, so it
   stays as the fallback for out-of-range units, and for units whose
-  `SetUnit` fails (it's restricted on secret unit identities, so it's called
-  in `pcall`). When the setting is off,
+  `SetUnit` fails (it's restricted on secret unit identities: it can throw or
+  return `false`, so it's called in `pcall`, both results are checked and the
+  model is cleared on failure). The model is only set when the unit changes
+  (target/focus/pet events, portrait/model updates), never cached by the
+  secret `UnitGUID`. When the setting is off,
   nothing is registered; changing it takes effect after `/reload`.
 - **`Features/TargetOfTarget.lua`** — only active if `totEnabled` is on at
   login. Removes the portrait of Blizzard's

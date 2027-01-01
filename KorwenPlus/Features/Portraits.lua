@@ -57,22 +57,24 @@ local function getModel(unit)
     return model
 end
 
-local function update(unit, refresh)
+-- Only called when the unit (or its model) changes, since SetUnit restarts the
+-- animation. Don't cache by UnitGUID: it's secret for restricted unit identities.
+local function update(unit)
     local model = getModel(unit)
     if not model then return end
 
-    local visible = UnitIsVisible(unit)
-    if visible then
-        -- SetUnit restarts the animation, so only call it when the unit changes. It's
-        -- restricted to units whose identity isn't secret, so a failure keeps the 2D portrait.
-        local guid = UnitGUID(unit)
-        if refresh or model.guid ~= guid then
-            model.guid = guid
-            model.ok = pcall(model.SetUnit, model, unit) and pcall(model.SetPortraitZoom, model, 1)
+    -- SetUnit requires a declassified unit identity. It can throw, or return false
+    -- and keep showing the previous unit, so on failure clear it and keep the 2D portrait.
+    local visible = false
+    if UnitIsVisible(unit) then
+        local ok, success = pcall(model.SetUnit, model, unit)
+        visible = ok and success and true or false
+        if visible then
+            model:SetPortraitZoom(1)
         end
-        visible = model.ok
-    else
-        model.guid = nil
+    end
+    if not visible then
+        model:ClearModel()
     end
     model:SetShown(visible)
     model.portrait:SetAlpha(visible and 0 or 1)
@@ -80,7 +82,7 @@ end
 
 local function refreshUnit(_, unit)
     if FRAMES[unit] then
-        update(unit, true)
+        update(unit)
     end
 end
 
@@ -89,12 +91,14 @@ Korwen:On("ADDON_LOADED", function(_, loadedAddon)
 
     Korwen:On("PLAYER_ENTERING_WORLD", function()
         for unit in pairs(FRAMES) do
-            update(unit, true)
+            update(unit)
         end
     end)
     Korwen:On("PLAYER_TARGET_CHANGED", function() update("target") end)
     Korwen:On("PLAYER_FOCUS_CHANGED", function() update("focus") end)
-    Korwen:On("UNIT_PET", function() update("pet") end)
+    Korwen:On("UNIT_PET", function(_, owner)
+        if owner == "player" then update("pet") end
+    end)
     Korwen:On("UNIT_PORTRAIT_UPDATE", refreshUnit)
     Korwen:On("UNIT_MODEL_CHANGED", refreshUnit)
 end)
