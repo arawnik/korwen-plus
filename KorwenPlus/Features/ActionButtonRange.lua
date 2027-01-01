@@ -4,7 +4,7 @@
 -- Blizzard's red hotkey. The hotkey stays its normal color, or turns blue when the action is also
 -- lacking mana, rage or energy.
 
-local ADDON_NAME, Korwen = ...
+local _, Korwen = ...
 
 local hooked = {}
 
@@ -30,8 +30,8 @@ local function apply(button)
     end
 end
 
-Korwen:On("ADDON_LOADED", function(_, loadedAddon)
-    if loadedAddon ~= ADDON_NAME or not Korwen.db.actionRangeIcon then return end
+Korwen:OnLoad(function()
+    if not Korwen.db.actionRangeIcon then return end
 
     -- Shared with the pet bar, whose buttons don't use ActionBarActionButtonMixin.
     hooksecurefunc("ActionButton_UpdateRangeIndicator", function(button)

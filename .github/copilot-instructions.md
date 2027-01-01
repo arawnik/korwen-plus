@@ -54,11 +54,11 @@ There is no compiler or test runner. "Testing" means:
 ## Architecture
 
 - **`Core/Init.lua`** loads first and sets up the shared addon namespace
-  (`local ADDON_NAME, Korwen = ...`, every file gets this same `Korwen` table via
+  (`local _, Korwen = ...`, every file gets this same `Korwen` table via
   its own `...` vararg — this is the addon-wide "export" mechanism, not a
   global). It also defines:
-  - `Korwen.defaults` / `Korwen.applyDefaults(db, defaults)` — recursively fills
-    missing keys into the character's settings without clobbering existing
+  - `Korwen.defaults` — filled into the character's settings by a local
+    `applyDefaults`, which adds missing keys without clobbering existing
     user settings.
   - Per-character settings: `KorwenPlusDB` (the single account-wide
     `SavedVariables` entry) holds `characters["Name - Realm"]`, and `Korwen.db`
@@ -72,9 +72,11 @@ There is no compiler or test runner. "Testing" means:
     has loaded layouts.
   - `Korwen:On(event, handler)` — a tiny pub/sub event bus. **All modules
     register events through this, not their own `CreateFrame` +
-    `RegisterEvent`.** `Korwen.db` is only populated once `ADDON_LOADED` fires
-    for this addon, so any handler that touches `Korwen.db` must not run
-    before that.
+    `RegisterEvent`.**
+  - `Korwen:OnLoad(handler)` — runs once when this addon's `ADDON_LOADED`
+    fires, after `Korwen.db` is set up. Modules do their setup (checking
+    their setting and registering events/hooks) here instead of handling
+    `ADDON_LOADED` themselves.
   - The `/korwenplus` and `/kp` slash commands, which call `Korwen:OpenOptions()`.
 - **`Features/Portraits.lua`** — if `portrait3D` is on at login, lays a
   `PlayerModel` over the 2D portrait of Blizzard's player/target/focus/pet
@@ -142,9 +144,9 @@ There is no compiler or test runner. "Testing" means:
 - **No third-party libraries.** Prefer reusing Blizzard's own frames/functions
   over reimplementing logic.
 - **Single `SavedVariables` table**: `KorwenPlusDB`, with the current
-  character's settings exposed as `Korwen.db` only after `ADDON_LOADED`. All
-  persisted settings go through `Korwen.defaults`/`Korwen.layoutDefaults` and
-  `applyDefaults` so upgrades (adding a new default key) don't require a
+  character's settings exposed as `Korwen.db` only from `Korwen:OnLoad`. All
+  persisted settings go through `Korwen.defaults`/`Korwen.layoutDefaults` so
+  upgrades (adding a new default key) don't require a
   migration step. Per-character settings belong in `Korwen.defaults`; frame
   sizes and positions belong per Edit Mode layout (`Korwen.layoutDefaults`).
 - **Module files never call `RegisterEvent` directly** — always go through

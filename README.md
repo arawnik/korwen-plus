@@ -51,7 +51,8 @@ layout instead, so they follow whichever layout is active and aren't copied.
 ## Development
 
 - `KorwenPlus/Core/Init.lua` sets up the shared addon namespace, saved-variable
-  defaults, a small event bus (`Korwen:On(event, handler)`), and slash commands.
+  defaults, a small event bus (`Korwen:On(event, handler)`), a load hook
+  (`Korwen:OnLoad(handler)`, runs once settings are ready), and slash commands.
 - New features go in their own file under `Features/` and are added to
   `KorwenPlus.toc` between `Core\Init.lua` and `Core\Options.lua`.
 - Enable `/console scriptErrors 1` in-game to see Lua errors while testing.

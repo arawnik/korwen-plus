@@ -5,8 +5,6 @@
 local ADDON_NAME, Korwen = ...
 _G.KorwenPlus = Korwen -- exposed for /dump and in-game debugging only; code should use the Korwen upvalue
 
-Korwen.name = ADDON_NAME
-
 local defaults = {
     portrait3D = false,
     totEnabled = true,
@@ -37,7 +35,6 @@ local function applyDefaults(db, source)
     end
     return db
 end
-Korwen.applyDefaults = applyDefaults
 
 -- Simple event bus: modules call Korwen:On("EVENT", handler) in their own file.
 -- Avoids every module creating its own frame and duplicating RegisterEvent/OnEvent boilerplate.
@@ -60,6 +57,13 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     end
 end)
 
+-- Handlers run once, after Korwen.db is set up. Modules use this instead of ADDON_LOADED.
+local loadHandlers = {}
+
+function Korwen:OnLoad(handler)
+    table.insert(loadHandlers, handler)
+end
+
 -- KorwenPlusDB is account-wide so characters can copy each other's settings, but every
 -- character has its own table in KorwenPlusDB.characters, exposed as Korwen.db.
 Korwen:On("ADDON_LOADED", function(_, loadedAddon)
@@ -72,6 +76,10 @@ Korwen:On("ADDON_LOADED", function(_, loadedAddon)
     local characters = KorwenPlusDB.characters
     characters[Korwen.characterKey] = applyDefaults(characters[Korwen.characterKey] or {}, defaults)
     Korwen.db = characters[Korwen.characterKey]
+
+    for _, handler in ipairs(loadHandlers) do
+        handler(Korwen)
+    end
 end)
 
 -- Settings for the active Edit Mode layout, or nil until Blizzard has loaded the layouts
@@ -81,9 +89,8 @@ end)
 -- Character-specific layouts are prefixed with the character, since other characters can have
 -- layouts with the same name.
 function Korwen:LayoutSettings()
-    if not (EditModeManagerFrame and EditModeManagerFrame.GetActiveLayoutInfo) then return end
-    local ok, info = pcall(EditModeManagerFrame.GetActiveLayoutInfo, EditModeManagerFrame)
-    if not ok or not info or not info.layoutName then return end
+    local info = EditModeManagerFrame:GetActiveLayoutInfo()
+    if not (info and info.layoutName) then return end
     local style = info.interfaceStyle == Enum.InputDeviceInterfaceType.Gamepad and "Gamepad" or "Mkb"
     local name = info.layoutName
     if info.layoutType == Enum.EditModeLayoutType.Character then
@@ -109,8 +116,6 @@ end
 
 SLASH_KORWENPLUS1 = "/korwenplus"
 SLASH_KORWENPLUS2 = "/kp"
-SlashCmdList.KORWENPLUS = function(msg)
-    if Korwen.OpenOptions then
-        Korwen:OpenOptions()
-    end
+SlashCmdList.KORWENPLUS = function()
+    Korwen:OpenOptions()
 end

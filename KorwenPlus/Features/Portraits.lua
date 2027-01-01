@@ -3,7 +3,7 @@
 -- Blizzard's unit frames. The 2D portrait is only made transparent while a model
 -- can be shown, so it remains the fallback for out-of-range units.
 
-local ADDON_NAME, Korwen = ...
+local _, Korwen = ...
 
 local FRAMES = {
     player = "PlayerFrame",
@@ -86,8 +86,8 @@ local function refreshUnit(_, unit)
     end
 end
 
-Korwen:On("ADDON_LOADED", function(_, loadedAddon)
-    if loadedAddon ~= ADDON_NAME or not Korwen.db.portrait3D then return end
+Korwen:OnLoad(function()
+    if not Korwen.db.portrait3D then return end
 
     Korwen:On("PLAYER_ENTERING_WORLD", function()
         for unit in pairs(FRAMES) do

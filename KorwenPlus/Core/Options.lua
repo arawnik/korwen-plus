@@ -16,17 +16,10 @@ StaticPopupDialogs.KORWENPLUS_RELOAD = {
     hideOnEscape = true,
 }
 
-local function differs(a, b)
-    if type(a) == "number" and type(b) == "number" then
-        return math.abs(a - b) > 0.001 -- slider values aren't exact
-    end
-    return a ~= b
-end
-
 local function updateReloadPopup()
     local needed = false
     for key, value in pairs(loginValues) do
-        if differs(Korwen.db[key], value) then
+        if Korwen.db[key] ~= value then
             needed = true
             break
         end
@@ -37,17 +30,6 @@ local function updateReloadPopup()
     elseif not needed and shown then
         StaticPopup_Hide("KORWENPLUS_RELOAD")
     end
-end
-
--- Sliders fire on every step while dragged, so check once they've settled.
-local checkPending = false
-local function checkReloadNeeded()
-    if checkPending then return end
-    checkPending = true
-    C_Timer.After(0.3, function()
-        checkPending = false
-        updateReloadPopup()
-    end)
 end
 
 -- Binds a setting directly to a top-level key in Korwen.db (default from Korwen.defaults).
@@ -79,7 +61,7 @@ local function register(key, varType, label, tooltip, opts)
     if opts.requiresReload then
         loginValues[key] = Korwen.db[key]
         tooltip = tooltip .. "\n\nRequires a UI reload."
-        Settings.SetOnValueChangedCallback(variable, checkReloadNeeded)
+        Settings.SetOnValueChangedCallback(variable, updateReloadPopup)
     end
     if opts.onChange then
         Settings.SetOnValueChangedCallback(variable, opts.onChange)
@@ -101,7 +83,6 @@ local function addPercentSlider(key, label, tooltip, opts)
     end)
     return Settings.CreateSlider(category, setting, options, fullTooltip)
 end
-
 
 -- Indents `child` under `parent` and disables it while the parent checkbox is off.
 local function nestUnder(child, parent, parentKey)
@@ -160,8 +141,7 @@ local function addCopyDropdown()
         "Replace this character's settings with another character's. Frame sizes and positions are saved per Edit Mode layout, so they aren't copied.")
 end
 
-Korwen:On("ADDON_LOADED", function(_, loadedAddon)
-    if loadedAddon ~= ADDON_NAME then return end
+Korwen:OnLoad(function()
     local layout
     category, layout = Settings.RegisterVerticalLayoutCategory(ADDON_NAME)
 

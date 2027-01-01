@@ -9,10 +9,9 @@
 -- Size (totScale) and width (totWidth) come from the active Edit Mode layout and apply live.
 -- Optionally shows health and power percentages on the bars.
 
-local ADDON_NAME, Korwen = ...
+local _, Korwen = ...
 
 local tot = TargetFrameToT
-if not tot then return end
 
 local NAME_FONT_SCALE = 0.8
 
@@ -75,13 +74,10 @@ local healthText, powerText, percentTicker
 -- Blizzard rounds percentages up (math.ceil), which can't be done on a secret value; scaling
 -- to 0-100 shifted up by just under half and letting "%.0f" round gives the same result.
 local CEIL_SHIFT = 0.499
-local percentCurve
-if C_CurveUtil and C_CurveUtil.CreateCurve then
-    percentCurve = C_CurveUtil.CreateCurve()
-    percentCurve:SetType(Enum.LuaCurveType.Linear)
-    percentCurve:AddPoint(0, CEIL_SHIFT)
-    percentCurve:AddPoint(1, 100 + CEIL_SHIFT)
-end
+local percentCurve = C_CurveUtil.CreateCurve()
+percentCurve:SetType(Enum.LuaCurveType.Linear)
+percentCurve:AddPoint(0, CEIL_SHIFT)
+percentCurve:AddPoint(1, 100 + CEIL_SHIFT)
 
 local function createPercentText(bar, size, overhangLeft, overhangRight)
     local text = bar:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
@@ -214,6 +210,7 @@ local function rebuildFrame()
     powerText = createPercentText(tot.ManaBar, 7, POWER_OVERHANG, POWER_OVERHANG)
     Korwen:UpdateTargetOfTargetText()
 end
+
 -- UIParent units per ToT frame unit.
 local function ratio()
     return tot:GetEffectiveScale() / UIParent:GetEffectiveScale()
@@ -356,14 +353,11 @@ function Korwen:UpdateTargetOfTargetWidth()
     end
 end
 
-Korwen:On("ADDON_LOADED", function(_, loadedAddon)
-    if loadedAddon ~= ADDON_NAME or not Korwen.db.totEnabled then return end
+Korwen:OnLoad(function()
+    if not Korwen.db.totEnabled then return end
     active = true
 
-    local portrait = tot.Portrait or tot.portrait or _G.TargetFrameToTPortrait
-    if portrait then
-        portrait:SetParent(hidden)
-    end
+    tot.Portrait:SetParent(hidden)
     tot:HookScript("OnShow", setUp)
     tot:HookScript("OnHide", stopPercents)
     for i = 1, tot:GetNumPoints() do
@@ -375,9 +369,7 @@ Korwen:On("ADDON_LOADED", function(_, loadedAddon)
     Korwen:On("PLAYER_ENTERING_WORLD", setUp)
     Korwen:On("PLAYER_REGEN_ENABLED", applyPosition)
     Korwen:On("EDIT_MODE_LAYOUTS_UPDATED", onLayoutChanged)
-    if EditModeManagerFrame and EditModeManagerFrame.SelectLayout then
-        hooksecurefunc(EditModeManagerFrame, "SelectLayout", onLayoutChanged)
-    end
+    hooksecurefunc(EditModeManagerFrame, "SelectLayout", onLayoutChanged)
     EventRegistry:RegisterCallback("EditMode.Enter", showHandle)
     EventRegistry:RegisterCallback("EditMode.Exit", hideHandle)
 end)
